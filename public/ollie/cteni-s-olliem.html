@@ -222,6 +222,14 @@ table.sess td{padding:7px 8px;border-bottom:1px solid var(--border)}
 .word.sent .grp + .grp{margin-left:.42em}
 .word.item .grp::after{display:none}
 .tile.punct{padding:0}
+.wt{display:flex}
+.word.pics .grp{flex-direction:column;align-items:center}
+.pic{display:block;text-align:center;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-weight:400;font-size:.8em;line-height:1.15;height:1.15em;visibility:hidden;transform:scale(.3);opacity:0;transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .3s}
+.pic.show{visibility:visible;transform:none;opacity:1}
+.pic svg{width:1.2em;height:1.2em;display:inline-block;vertical-align:top}
+.word.sent.pics .pic{font-size:.78em}
+.word.sent.pics{row-gap:.15em}
+.word.pics .grp{padding-bottom:.05em}
 .tile.err{animation:shake .45s;color:var(--clay)}
 @keyframes shake{20%,60%{transform:translateX(-.05em)}40%,80%{transform:translateX(.05em)}}
 .tile .longbar{position:absolute;left:10%;right:10%;bottom:-.08em;height:.07em;border-radius:.04em;background:var(--clay)}
@@ -523,6 +531,17 @@ const W_L2C='LAMPA PUMPA PILOT STOPA PÁSEK PÁTEK KOPEC POŽÁR PYSK PALEC PLES
 const W_L31='ŽÁBA SUDY KUŘE VRBA VANA ZELÍ OHEŇ PERO TYGR PILA BOTY OSEL SLON KOST ŘEPA OKNO VOSA KAPR HUSA PIHA LÍPA LUPA POLE PETR PLYN KUPA PLES PALEC PEPA LAMPA PUMPA PILOT STOPA PÁSEK PÁTEK KOPEC POŽÁR JANA JARO OLEJ PIJE MOJE JÁMA MAJÁK JELEN JÍDLO STROJ POKOJ BAJKA JAKUB VOJÁK JETEL JÍZDA KOLEJ JEŽEK';
 const S_L32=['TÁTA JE PEPA.','JÁJA JE TETA.','OTA A JÁJA PIJÍ.','OTA A TETA JE TU.','OTA A PEPA TOPÍ.','PEPA TU PIJE.','TO TU PIJÍ.','TETA JÁJA JÍ.','OTA TO TAJÍ.','JE TU TÁTA.'];
 const uniq = str => [...new Set(str.split(/\s+/))];
+// Obrázky ke slovům: emoji tam, kde sedí; vlastní kresby (SVG) tam, kde emoji nesedí (mléko v krabici, mouka v pytlíku…).
+const PIC_SVG={"MLEKO": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M20 22 L32 9 L44 22 Z\" fill=\"#F7F7F2\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"29\" y=\"5\" width=\"6\" height=\"5\" rx=\"1\" fill=\"#5AA0E0\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"20\" y=\"22\" width=\"24\" height=\"36\" rx=\"2\" fill=\"#F7F7F2\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"20\" y=\"31\" width=\"24\" height=\"16\" fill=\"#5AA0E0\"/><path d=\"M32 34c-3 4-4 6-4 8a4 4 0 0 0 8 0c0-2-1-4-4-8z\" fill=\"#fff\"/><rect x=\"20\" y=\"22\" width=\"24\" height=\"36\" rx=\"2\" fill=\"none\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>", "MOUKA": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M17 18h30l3 38a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3z\" fill=\"#F3E7CF\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M17 18l3-8h24l3 8\" fill=\"#E9D9B8\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M32 50V28\" stroke=\"#C98B2B\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><g fill=\"#E0A63C\" stroke=\"#C98B2B\" stroke-width=\"1.2\"><ellipse cx=\"28.5\" cy=\"33\" rx=\"2.6\" ry=\"4\" transform=\"rotate(-30 28.5 33)\"/><ellipse cx=\"35.5\" cy=\"33\" rx=\"2.6\" ry=\"4\" transform=\"rotate(30 35.5 33)\"/><ellipse cx=\"28.5\" cy=\"40\" rx=\"2.6\" ry=\"4\" transform=\"rotate(-30 28.5 40)\"/><ellipse cx=\"35.5\" cy=\"40\" rx=\"2.6\" ry=\"4\" transform=\"rotate(30 35.5 40)\"/><ellipse cx=\"32\" cy=\"27\" rx=\"2.4\" ry=\"3.8\"/></g></svg>", "KAKAO": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M46 30h4a7 7 0 0 1 0 14h-4\" fill=\"none\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M14 26h32v22a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8z\" fill=\"#E7714A\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"30\" cy=\"26\" rx=\"16\" ry=\"4\" fill=\"#6B3A1E\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M24 18c-2-3 2-5 0-9M32 18c-2-3 2-5 0-9M40 18c-2-3 2-5 0-9\" fill=\"none\" stroke=\"#B9A58A\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></svg>", "DZEM": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"18\" y=\"10\" width=\"28\" height=\"9\" rx=\"2\" fill=\"#E04B3C\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M20 19h24v4a4 4 0 0 1 3 4v26a5 5 0 0 1-5 5H22a5 5 0 0 1-5-5V27a4 4 0 0 1 3-4z\" fill=\"#B3263A\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"22\" y=\"32\" width=\"20\" height=\"14\" rx=\"2\" fill=\"#FFF8EC\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M32 36c-2-2-5 0-4 2l4 4 4-4c1-2-2-4-4-2z\" fill=\"#E04B3C\"/></svg>", "PARKY": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"rotate(-20 32 32)\"><rect x=\"8\" y=\"22\" width=\"48\" height=\"11\" rx=\"5.5\" fill=\"#D9735B\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M14 27.5h36\" stroke=\"#F2A58F\" stroke-width=\"2\" stroke-linecap=\"round\"/></g><g transform=\"rotate(-20 32 32)\"><rect x=\"10\" y=\"36\" width=\"48\" height=\"11\" rx=\"5.5\" fill=\"#CF6550\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M16 41.5h36\" stroke=\"#F2A58F\" stroke-width=\"2\" stroke-linecap=\"round\"/></g></svg>", "SMETANA": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><ellipse cx=\"32\" cy=\"16\" rx=\"18\" ry=\"5\" fill=\"#E8E8E8\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M14 16l4 38a4 4 0 0 0 4 4h20a4 4 0 0 0 4-4l4-38\" fill=\"#FBFBF7\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M16 30h32l-1 12H17z\" fill=\"#6FA8DC\"/><ellipse cx=\"32\" cy=\"36\" rx=\"5\" ry=\"3\" fill=\"#fff\"/><path d=\"M14 16l4 38a4 4 0 0 0 4 4h20a4 4 0 0 0 4-4l4-38\" fill=\"none\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>", "JOGURT": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><ellipse cx=\"32\" cy=\"18\" rx=\"17\" ry=\"5\" fill=\"#F0F0EC\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M15 18l3 34a5 5 0 0 0 5 5h18a5 5 0 0 0 5-5l3-34\" fill=\"#F6B8C8\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M32 30c-5 0-8 3-7 8 1 5 5 8 7 9 2-1 6-4 7-9 1-5-2-8-7-8z\" fill=\"#E5414B\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M28 28l4 3 4-3\" fill=\"#4C9D5C\" stroke=\"#2F6B3C\" stroke-width=\"1.6\"/><g fill=\"#FFE08A\"><circle cx=\"30\" cy=\"36\" r=\"1\"/><circle cx=\"34\" cy=\"38\" r=\"1\"/><circle cx=\"31\" cy=\"41\" r=\"1\"/></g></svg>", "ROHLIK": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M3 40C8 22 56 22 61 40C58 46 52 47 46 46C38 48 26 48 18 46C12 47 6 46 3 40Z\" fill=\"#E3A04F\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M13 32l6 13M23 28l6 18M33 27l6 19M43 28l5 17M52 31l3 12\" fill=\"none\" stroke=\"#B9732D\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M16 31Q32 24 48 31\" fill=\"none\" stroke=\"#F6CF8F\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>", "SALAM": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M10 30c0-6 8-10 18-10h16v24H28c-10 0-18-4-18-10z\" fill=\"#B2453F\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"44\" cy=\"32\" rx=\"8\" ry=\"12\" fill=\"#E08A82\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><g fill=\"#FBE3DF\"><circle cx=\"42\" cy=\"27\" r=\"1.6\"/><circle cx=\"46\" cy=\"31\" r=\"1.4\"/><circle cx=\"42\" cy=\"35\" r=\"1.6\"/><circle cx=\"45\" cy=\"39\" r=\"1.2\"/></g><path d=\"M8 30c-3 0-4-2-5-4\" fill=\"none\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"52\" cy=\"50\" rx=\"7\" ry=\"4\" fill=\"#E08A82\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><g fill=\"#FBE3DF\"><circle cx=\"50\" cy=\"49\" r=\"1.2\"/><circle cx=\"54\" cy=\"51\" r=\"1.2\"/></g></svg>", "SLEHACKA": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M18 28c-3-8 6-12 9-10 0-6 10-6 10 0 3-2 12 2 9 10z\" fill=\"#FFFDF6\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M24 18c2-6 8-8 8-12 0 4 6 6 8 12\" fill=\"#FFFDF6\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M16 28h32l-4 14H20z\" fill=\"#D9EEF7\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M32 42v10M24 56h16\" fill=\"none\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>", "CUKR": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M10 30l14-7 14 7v16l-14 7-14-7z\" fill=\"#FFFFFF\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M10 30l14 7 14-7M24 37v16\" fill=\"none\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M30 20l12-6 12 6v14l-12 6-12-6z\" fill=\"#F4F4F0\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M30 20l12 6 12-6M42 26v14\" fill=\"none\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>", "SUD": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M18 8h28c5 8 5 40 0 48H18c-5-8-5-40 0-48z\" fill=\"#B87A44\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M26 8c-2 12-2 36 0 48M38 8c2 12 2 36 0 48\" fill=\"none\" stroke=\"#8A5630\" stroke-width=\"2\"/><path d=\"M15 18h34M14 46h36\" stroke=\"#5E5E66\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg>", "ZELI": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"32\" cy=\"34\" r=\"22\" fill=\"#8CC76A\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M32 12c-6 10-6 34 0 44M22 16c-6 10-4 30 4 38M42 16c6 10 4 30-4 38M14 30c8 2 14 8 18 18M50 30c-8 2-14 8-18 18\" fill=\"none\" stroke=\"#4F8A3A\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>", "SISKA": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M32 6c-12 6-16 22-14 34 2 12 10 18 14 18s12-6 14-18c2-12-2-28-14-34z\" fill=\"#9A6332\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M20 22c6 4 18 4 24 0M18 32c8 5 20 5 28 0M19 42c8 5 18 5 26 0M24 51c5 3 11 3 16 0M26 14c3 3 9 3 12 0\" fill=\"none\" stroke=\"#5E3A1A\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M32 6V2\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>", "MURA": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M32 26C24 12 6 12 8 26c1 8 10 10 20 6-8 4-12 14-6 18 6 4 10-6 10-12\" fill=\"#A59682\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M32 26c8-14 26-14 24 0-1 8-10 10-20 6 8 4 12 14 6 18-6 4-10-6-10-12\" fill=\"#A59682\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"32\" cy=\"34\" rx=\"3\" ry=\"12\" fill=\"#6B5B48\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M30 22c-2-6-6-8-8-8M34 22c2-6 6-8 8-8\" fill=\"none\" stroke=\"#3B2A1E\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"18\" cy=\"24\" r=\"3\" fill=\"#7A6A56\"/><circle cx=\"46\" cy=\"24\" r=\"3\" fill=\"#7A6A56\"/></svg>", "DYMKA": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M8 22l22 10\" stroke=\"#3B2A1E\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M28 26h22v14a11 11 0 0 1-22 0z\" fill=\"#8A5630\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"39\" cy=\"26\" rx=\"11\" ry=\"3\" fill=\"#3B2A1E\"/><path d=\"M36 18c-2-3 2-5 0-8M43 18c-2-3 2-5 0-8\" fill=\"none\" stroke=\"#B9A58A\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>", "BRANA": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"6\" y=\"14\" width=\"8\" height=\"44\" fill=\"#9A9AA2\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"50\" y=\"14\" width=\"8\" height=\"44\" fill=\"#9A9AA2\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M14 26c6-10 30-10 36 0\" fill=\"none\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M14 26v30M20 22v34M26 20v36M32 19v37M38 20v36M44 22v34M50 26v30\" stroke=\"#3B2A1E\" stroke-width=\"2.2\"/><path d=\"M14 40h36\" stroke=\"#3B2A1E\" stroke-width=\"2.2\"/><circle cx=\"10\" cy=\"12\" r=\"3\" fill=\"#E0A63C\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"54\" cy=\"12\" r=\"3\" fill=\"#E0A63C\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>", "PARK": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M2 54h60\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"13\" y=\"32\" width=\"5\" height=\"22\" fill=\"#8A5630\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"15.5\" cy=\"22\" r=\"12\" fill=\"#6DB35B\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"47\" y=\"36\" width=\"4\" height=\"18\" fill=\"#8A5630\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"49\" cy=\"28\" r=\"9\" fill=\"#82C26E\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"23\" y=\"34\" width=\"22\" height=\"4\" rx=\"1\" fill=\"#C98B4B\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><rect x=\"22\" y=\"42\" width=\"24\" height=\"4\" rx=\"1\" fill=\"#C98B4B\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M25 46v8M43 46v8M26 38v4M42 38v4\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>", "NUSE": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M13 8h38l-6 50H19z\" fill=\"#C99A5B\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M14 18h36M15 28h34M16 38h32M17 48h30\" stroke=\"#9A6A32\" stroke-width=\"2\"/><path d=\"M22 8l3 50M32 8v50M42 8l-3 50\" stroke=\"#9A6A32\" stroke-width=\"1.6\"/><path d=\"M13 8h38\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M24 12c-6 8-6 28 0 38M40 12c6 8 6 28 0 38\" fill=\"none\" stroke=\"#6B3A1E\" stroke-width=\"3.2\" stroke-linecap=\"round\"/></svg>", "ULITA": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M8 50h48\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M12 50c-4-20 8-36 24-36 14 0 22 10 22 22 0 9-6 14-14 14z\" fill=\"#D9A15E\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M44 50c6 0 10-5 10-11 0-9-7-15-16-15-10 0-16 7-16 15 0 6 4 10 10 10 5 0 8-3 8-7s-3-6-6-6\" fill=\"none\" stroke=\"#8A5630\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></svg>", "BROUK": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M24 14c-2-6-6-8-9-8M40 14c2-6 6-8 9-8\" fill=\"none\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M20 30l-10-6M20 38l-12 0M21 46l-10 6M44 30l10-6M44 38l12 0M43 46l10 6\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"32\" cy=\"17\" rx=\"8\" ry=\"6\" fill=\"#3E2A1C\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><ellipse cx=\"32\" cy=\"40\" rx=\"14\" ry=\"18\" fill=\"#6B3E22\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M32 23v35\" stroke=\"#3B2A1E\" stroke-width=\"2.4\"/><path d=\"M25 30c-2 6-2 14 0 20\" fill=\"none\" stroke=\"#A9714A\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></svg>", "RYBAR": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M30 30L58 6\" stroke=\"#8A5630\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M58 6v30\" stroke=\"#777\" stroke-width=\"1.4\"/><path d=\"M52 40c2-4 10-4 12 0-2 4-10 4-12 0zM52 40l-3-3v6z\" fill=\"#7FB3D5\" stroke=\"#3B2A1E\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M14 58V44a10 10 0 0 1 20 0v14z\" fill=\"#4C8C5C\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"24\" cy=\"28\" r=\"8\" fill=\"#F2C9A0\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M13 23h22\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M16 23c0-8 16-8 16 0\" fill=\"#C9A23A\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M30 44l2-14\" stroke=\"#F2C9A0\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"21\" cy=\"28\" r=\"1.2\" fill=\"#3B2A1E\"/><circle cx=\"27\" cy=\"28\" r=\"1.2\" fill=\"#3B2A1E\"/></svg>", "CERT": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M18 22c-6-6-6-14-2-18 0 6 4 10 8 12M46 22c6-6 6-14 2-18 0 6-4 10-8 12\" fill=\"#F1E6C8\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M32 12c-14 0-22 10-22 24 0 14 10 22 22 22s22-8 22-22c0-14-8-24-22-24z\" fill=\"#2B2420\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M14 30l-4-2M50 30l4-2M18 50l-4 4M46 50l4 4M32 12l-2-4M32 12l3-4\" stroke=\"#2B2420\" stroke-width=\"3\" stroke-linecap=\"round\"/><ellipse cx=\"32\" cy=\"38\" rx=\"13\" ry=\"12\" fill=\"#C9906A\"/><circle cx=\"26\" cy=\"33\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"38\" cy=\"33\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"26.5\" cy=\"33.5\" r=\"1.6\" fill=\"#2B2420\"/><circle cx=\"38.5\" cy=\"33.5\" r=\"1.6\" fill=\"#2B2420\"/><path d=\"M26 42c4 3 8 3 12 0\" fill=\"none\" stroke=\"#2B2420\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M29 43c0 8 6 8 6 0\" fill=\"#E04B3C\" stroke=\"#2B2420\" stroke-width=\"1.6\"/></svg>", "KOLAC": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"32\" cy=\"34\" r=\"24\" fill=\"#E8B062\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"32\" cy=\"34\" r=\"17\" fill=\"#F3CB86\" stroke=\"#C98B3B\" stroke-width=\"2\"/><circle cx=\"32\" cy=\"34\" r=\"9\" fill=\"#5B2A4A\" stroke=\"#3B2A1E\" stroke-width=\"2\"/><g fill=\"#FFF3D6\"><circle cx=\"20\" cy=\"24\" r=\"1.4\"/><circle cx=\"44\" cy=\"26\" r=\"1.4\"/><circle cx=\"18\" cy=\"40\" r=\"1.4\"/><circle cx=\"46\" cy=\"42\" r=\"1.4\"/><circle cx=\"30\" cy=\"50\" r=\"1.4\"/><circle cx=\"38\" cy=\"19\" r=\"1.4\"/><circle cx=\"25\" cy=\"46\" r=\"1.2\"/></g></svg>", "CMELAK": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><ellipse cx=\"22\" cy=\"18\" rx=\"9\" ry=\"12\" fill=\"#DDEFF8\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\" transform=\"rotate(-25 22 18)\"/><ellipse cx=\"42\" cy=\"18\" rx=\"9\" ry=\"12\" fill=\"#DDEFF8\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\" transform=\"rotate(25 42 18)\"/><ellipse cx=\"32\" cy=\"40\" rx=\"20\" ry=\"17\" fill=\"#2B2420\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M14 34c10-4 26-4 36 0v8c-10-4-26-4-36 0z\" fill=\"#F2C230\"/><path d=\"M15 48c10 3 24 3 34 0-3 6-9 9-17 9s-14-3-17-9z\" fill=\"#F4F1E6\"/><ellipse cx=\"32\" cy=\"40\" rx=\"20\" ry=\"17\" fill=\"none\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"32\" cy=\"23\" r=\"7\" fill=\"#2B2420\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M29 17l-4-7M35 17l4-7\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>", "SACEK": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M16 16h32l4 40H12z\" fill=\"#E2C08F\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M16 16l4-6h24l4 6\" fill=\"#D2AC74\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M20 10v6M28 10v6M36 10v6M44 10v6\" stroke=\"#B48A52\" stroke-width=\"1.6\"/><path d=\"M14 42h36\" stroke=\"#C9A06A\" stroke-width=\"2\"/></svg>", "COLEK": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M14 36l-6 8M20 37l4 8M32 37l-4 8M38 36l6 7\" stroke=\"#3B2A1E\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M3 31C3 25 11 24 17 27C25 30 34 30 44 27C51 25 57 22 62 18C59 27 51 34 41 36C31 38 20 40 11 38C6 37 3 35 3 31Z\" fill=\"#5E6B3A\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M9 37C17 37 27 36 36 35C44 34 51 30 57 24\" fill=\"none\" stroke=\"#F08A2C\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M20 28c8 2 18 1 26-2c5-2 10-5 14-8\" fill=\"none\" stroke=\"#3E4826\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><circle cx=\"9\" cy=\"29\" r=\"2\" fill=\"#fff\"/><circle cx=\"9\" cy=\"29\" r=\"1\" fill=\"#3B2A1E\"/></svg>", "BUNDA": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M22 8h20l14 10 6 30h-9l-3-18v28H14V30l-3 18H2l6-30z\" fill=\"#3F7CC4\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M14 24h36M14 36h36M14 48h36M7 30l6 1M57 30l-6 1\" stroke=\"#2D5E99\" stroke-width=\"2\"/><path d=\"M32 12v46\" stroke=\"#E8E8E8\" stroke-width=\"2.6\"/><path d=\"M22 8c2 6 18 6 20 0\" fill=\"#2D5E99\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/></svg>", "KAPR": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M6 32c8-14 28-18 42-6l10-8v28l-10-8C34 50 14 46 6 32z\" fill=\"#C9963D\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M22 22c4 6 4 14 0 20M30 20c4 6 4 18 0 24M38 22c3 6 3 14 0 20\" fill=\"none\" stroke=\"#9A6A22\" stroke-width=\"2\"/><circle cx=\"14\" cy=\"29\" r=\"2.2\" fill=\"#3B2A1E\"/><path d=\"M7 34c-3 2-4 5-3 8M9 35c-1 3 0 6 2 8\" fill=\"none\" stroke=\"#3B2A1E\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><path d=\"M28 18c4-6 10-6 14-2\" fill=\"#B07E2E\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>", "BRIZA": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M2 58h60\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M28 58V30h7v28z\" fill=\"#F7F5EE\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M29 52h3M32 46h3M29 40h4M32 34h3\" stroke=\"#2B2420\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M32 6c-14 0-22 10-20 20 1 6 8 8 12 6 2 4 14 4 16 0 4 2 11 0 12-6 2-10-6-20-20-20z\" fill=\"#9FD27A\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>", "REPA": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M28 20c-6-6-10-14-6-16 4 2 6 8 8 14M34 20c2-8 8-14 12-12 0 4-6 10-10 14M31 20c0-8 0-14 2-16\" fill=\"#5FA24A\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M32 20c-12 0-18 8-18 18 0 10 8 16 18 22 10-6 18-12 18-22 0-10-6-18-18-18z\" fill=\"#EFE3C2\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M32 60v4\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M22 34c2-2 4-3 6-3M40 44c-2 1-4 2-6 2\" fill=\"none\" stroke=\"#C9B98A\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>", "KOSA": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M44 6L20 60\" stroke=\"#B07E2E\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M30 36l10 4\" stroke=\"#B07E2E\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M44 6c-14-2-30 2-40 14 12-6 26-8 38-5z\" fill=\"#C9CED6\" stroke=\"#3B2A1E\" stroke-width=\"2.4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>"};
+const PIC_RAW={"PEJSEK": "🐶", "KOČIČKA": "🐱", "DORT": "🎂", "DORTU": "🎂", "MOUKU": "#MOUKA", "CUKR": "#CUKR", "MLÉKO": "#MLEKO", "MÁSLO": "🧈", "VAJÍČKA": "🥚🥚", "KAKAO": "#KAKAO", "KOSTI": "🦴", "BONBONY": "🍬", "DŽEM": "#DZEM", "PÁRKY": "#PARKY", "SMETANU": "#SMETANA", "JOGURT": "#JOGURT", "SŮL": "🧂", "RYBY": "🐟🐟", "ROHLÍK": "#ROHLIK", "SÝR": "🧀", "BANÁN": "🍌", "SALÁM": "#SALAM", "ŠLEHAČKU": "#SLEHACKA", "LÍZÁTKO": "🍭", "ZMRZLINU": "🍦", "JAHODY": "🍓", "MELOUN": "🍉", "BRAMBORY": "🥔", "BOTA": "👞", "RYBA": "🐟", "BÁBA": "👵", "BUKY": "🌳", "OBUV": "🥾", "BÍLÁ": "⚪", "BÝK": "🐂", "BRÁNA": "#BRANA", "KABÁT": "🧥", "BUBEN": "🥁", "BALÍK": "📦", "KOZA": "🐐", "KLÍČ": "🔑", "KLUK": "👦", "PARK": "#PARK", "VEKA": "🥖", "VLAK": "🚂", "KUFR": "🧳", "MRAK": "☁️", "KATKA": "👧", "ZRAK": "👀", "ŽÁBA": "🐸", "SUDY": "#SUD", "OSEL": "🫏", "ZELÍ": "#ZELI", "KUŘE": "🐥", "VANA": "🛁", "OHEŇ": "🔥", "TYGR": "🐯", "PILA": "🪚", "BOTY": "👟👟", "HUSA": "🪿", "NŮŠE": "#NUSE", "MŮRA": "#MURA", "PERO": "🪶", "OKNO": "🪟", "SLON": "🐘", "ČÍSLO": "🔢", "NŮŽKY": "✂️", "ŠIŠKY": "#SISKA", "KOČKA": "🐈", "ULITA": "#ULITA", "DÝMKA": "#DYMKA", "BROUK": "#BROUK", "RYBÁŘ": "#RYBAR", "VEJCE": "🥚", "JEŽEK": "🦔", "BERAN": "🐏", "JEHLA": "🪡", "ZMIJE": "🐍", "JAVOR": "🍁", "HOKEJ": "🏒", "VAGÓN": "🚃", "ČERT": "#CERT", "ČÍST": "📖", "KOLÁČ": "#KOLAC", "ČMELÁK": "#CMELAK", "ČERNÝ": "⚫", "SÁČEK": "#SACEK", "HRAČKA": "🧸", "ČOLEK": "#COLEK", "KAČKA": "🦆", "BUNDA": "#BUNDA", "KAPR": "#KAPR", "BŘÍZA": "#BRIZA", "ŘEPA": "#REPA", "KOSA": "#KOSA"};
+const PIC={}; for(const k in PIC_RAW){ const v=PIC_RAW[k]; PIC[k]= v[0]==='#' ? PIC_SVG[v.slice(1)] : v; }
+const W_L41='PEJSEK KOČIČKA DORT MOUKU CUKR MLÉKO MÁSLO VAJÍČKA KAKAO KOSTI BONBONY DŽEM PÁRKY SMETANU JOGURT SŮL RYBY ROHLÍK SÝR BANÁN SALÁM ŠLEHAČKU LÍZÁTKO ZMRZLINU JAHODY MELOUN BRAMBORY BŘÍŠKO';
+const R_L42=['PEJSEK A KOČIČKA PEKLI DORT.','DO DORTU DALI MOUKU, CUKR, MLÉKO, MÁSLO,','VAJÍČKA, KAKAO, KOSTI, BONBONY, DŽEM, PÁRKY,','SMETANU, JOGURT, SŮL, RYBY, ROHLÍK, SÝR,','BANÁN, SALÁM, ŠLEHAČKU, LÍZÁTKO, ZMRZLINU,','JAHODY, MELOUN A BRAMBORY.','DORT SNĚDLI A MOC JE BOLELO BŘÍŠKO.'];
+const W_L51='BOTA BIJE RYBA BÁBA BUKY OBUV DOBA BÍLÁ BŘEH LABE BÝK BRÁNA BUNDA KABÁT BŘÍZA BŘICHO BUBEN BALÍK SKOBA';
+const W_L52='KOZA KLÍČ HLUK KŮRA KLUK KŮŽE PLUK KAPR VÍKO PARK KROK SAKO SKLO TLAK VEKA VLAK KUFR MRAK KATKA ZRAK';
+const W_L53='ŽÁBA SUDY OSEL ZELÍ KUŘE VRBA VANA OHEŇ TYGR PILA BOTY HUSA NŮŠE MŮRA ŘEPA PERO OKNO SLON KAPR KOSA';
+const W_L54='ČÍSLO NŮŽKY ŠIŠKY KOČKA ULITA DÝMKA BROUK RYBÁŘ VEJCE JEŽEK BERAN JEHLA ZMIJE JAVOR HOKEJ VAGÓN';
+const W_L55='ČELO ČEŠE ČERT ČÍST OTOČ KOLÁČ ČMELÁK KOČKA ČERNÝ ČÁRKA ZATOČ UČEŠ SÁČEK HRAČKA ČOČKA ČOLEK KAČKA';
 // mode 'whole' = dítě si přečte po písmenkách samo a Ollie kontroluje celé slovo; 'letters' = Ollie kontroluje každé písmenko
 const LESSONS = [
   {id:'w1',  tag:'Lekce 1',   name:'Čtení na týden',                 mode:'whole', items:uniq(W_L1)},
@@ -531,21 +550,29 @@ const LESSONS = [
   {id:'w2c', tag:'Lekce 2.3',  name:'Těžší slova pro zdatné čtenáře', mode:'whole', items:uniq(W_L2C)},
   {id:'w31', tag:'Lekce 3.1', name:'Nová slova',                     mode:'whole', items:uniq(W_L31)},
   {id:'w32', tag:'Lekce 3.2', name:'Věty',                           mode:'whole', items:S_L32, sentences:true},
+  {id:'w41', tag:'Lekce 4.1', name:'Slova s obrázky',                mode:'whole', items:uniq(W_L41), pictures:true},
+  {id:'w42', tag:'Lekce 4.2', name:'Celý příběh po řádcích',         mode:'whole', items:R_L42, pictures:true, rows:true, ordered:true},
+  {id:'w51', tag:'Lekce 5.1', name:'Slova s B',                      mode:'whole', items:uniq(W_L51), pictures:true},
+  {id:'w52', tag:'Lekce 5.2', name:'Slova s K',                      mode:'whole', items:uniq(W_L52), pictures:true},
+  {id:'w53', tag:'Lekce 5.3', name:'Zvířata, věci a jídlo',          mode:'whole', items:uniq(W_L53), pictures:true},
+  {id:'w54', tag:'Lekce 5.4', name:'Š, Ž, J a další',                mode:'whole', items:uniq(W_L54), pictures:true},
+  {id:'w55', tag:'Lekce 5.5', name:'Slova s Č',                      mode:'whole', items:uniq(W_L55), pictures:true},
   {id:'l1',  tag:'Lekce 1 · po písmenkách',  name:'Čtení na týden',                 mode:'letters', items:uniq(W_L1)},
   {id:'l2a', tag:'Lekce 2.1 · po písmenkách', name:'Dlouze a krátce: krátká slova',  mode:'letters', items:uniq(W_L2A)},
   {id:'l2b', tag:'Lekce 2.2 · po písmenkách', name:'Slova ze 4 písmen',              mode:'letters', items:uniq(W_L2B)},
   {id:'l2c', tag:'Lekce 2.3 · po písmenkách', name:'Těžší slova pro zdatné čtenáře', mode:'letters', items:uniq(W_L2C)}
 ];
 const plural=(n,a,b,c)=>`${n} ${n===1?a:(n>=2&&n<=4)?b:c}`;
-const unitOf=l=>!l?['slovo','slova','slov'] : l.mixed?['slovo nebo větu','slova nebo věty','slov a vět'] : l.sentences?['větu','věty','vět']:['slovo','slova','slov'];
+const unitOf=l=>!l?['slovo','slova','slov'] : l.rows?['řádek','řádky','řádků'] : l.mixed?['slovo nebo větu','slova nebo věty','slov a vět'] : l.sentences?['větu','věty','vět']:['slovo','slova','slov'];
 // skupiny lekcí: na úvodní stránce je jen Lekce 1, 2, 3…; podlekce a „komplet“ se ukážou po kliknutí
 LESSONS.forEach(l=>l.g=l.tag.match(/Lekce (\d+)/)[1]);
-const GROUP_NAMES={'1':'Čtení na týden','2':'Dlouze a krátce','3':'Nová slova a věty'};
+const GROUP_NAMES={'1':'Čtení na týden','2':'Dlouze a krátce','3':'Nová slova a věty','4':'Pejsek a kočička pekli dort','5':'Říkej'};
 function groupsOf(mode){ const m=new Map(); LESSONS.filter(l=>l.mode===mode).forEach(l=>{ if(!m.has(l.g)) m.set(l.g,[]); m.get(l.g).push(l); }); return m; }
 function kompletOf(mode,g){
   const subs=groupsOf(mode).get(g); const items=[...new Set(subs.flatMap(l=>l.items))];
   const sent=subs.some(l=>l.sentences), words=subs.some(l=>!l.sentences);
-  return {id:(mode==='whole'?'w':'l')+g+'all', tag:`Lekce ${g} komplet`+(mode==='letters'?' · po písmenkách':''), name:'Vše z lekce '+g+' dohromady', mode, g, items, sentences:sent&&!words, mixed:sent&&words, komplet:true};
+  const pics=subs.some(l=>l.pictures);
+  return {pictures:pics, id:(mode==='whole'?'w':'l')+g+'all', tag:`Lekce ${g} komplet`+(mode==='letters'?' · po písmenkách':''), name:'Vše z lekce '+g+' dohromady', mode, g, items, sentences:sent&&!words, mixed:sent&&words, komplet:true};
 }
 let homeGroup=null;   // {mode, g} = otevřená skupina
 const SYLL_OVERRIDE = {'JÍDLO':'JÍ-DLO','OKNO':'O-KNO'};
@@ -713,13 +740,15 @@ let gen=0, pendingFinish=null, pressResolve=null, curRec=null;
 function renderWord(){
   const el=$('word'); const step=queue[0]||{};
   if(mode==='whole'){
-    el.className='word item'+(W.sentence?' sent':' joined');
+    el.className='word item'+(W.sentence?' sent':' joined')+(showPics()?' pics':'');
     el.innerHTML='';
     W.words.forEach((g,k)=>{
       const ge=document.createElement('div'); ge.className='grp';
+      const wt=document.createElement('span'); wt.className='wt'; ge.appendChild(wt);
       g.forEach(i=>{ const t=document.createElement('span'); t.className='tile'; t.dataset.i=i; t.textContent=W.G[i];
-        if(wrongSet.has(i)) t.classList.add('wrong'); if(modelIdx===i) t.classList.add('model'); ge.appendChild(t); });
-      if(k===W.words.length-1 && W.punct){ const p=document.createElement('span'); p.className='tile punct'; p.textContent=W.punct; ge.appendChild(p); }
+        if(wrongSet.has(i)) t.classList.add('wrong'); if(modelIdx===i) t.classList.add('model'); wt.appendChild(t); });
+      const pu=W.puncts?W.puncts[k]:(k===W.words.length-1?W.punct:''); if(pu){ const p=document.createElement('span'); p.className='tile punct'; p.textContent=pu; wt.appendChild(p); }
+      if(showPics()){ const pc=document.createElement('span'); pc.className='pic'+(picShown&&W.pics[k]?' show':''); const pv=W.pics[k]||''; if(pv.startsWith('<svg')) pc.innerHTML=pv; else pc.textContent=pv; pc.setAttribute('aria-hidden','true'); ge.appendChild(pc); }
       el.appendChild(ge);
     });
     fitWord(); return;
@@ -749,13 +778,17 @@ function renderWord(){
 let longHint=new Set();
 function fitWord(){
   if(!W) return; const el=$('word'); const sheet=el.parentElement;
-  const units = W.G.reduce((a,g)=>a+(g==='CH'?1.35:(/[MW]/.test(g)?.95:.72)),0) + (mode==='syll'?(W.S.length-1)*.32:0) + (W.words?(W.words.length-1)*.42:0) + .5;
-  const avail=(sheet.clientWidth-40)*.92;
-  let fs=Math.min(170, avail/units, sheet.clientHeight*.6);
-  if(W.sentence){ const fs2=Math.min(avail/(units*0.55), sheet.clientHeight*.3); if(fs2>fs*1.15) fs=fs2; }
-  el.style.fontSize=Math.max(30,fs)+'px';
+  el.style.maxWidth='100%';
+  const H=sheet.clientHeight*0.92, Wd=sheet.clientWidth-28;
+  let fs=Math.min(170, sheet.clientHeight*(mode==='whole'&&showPics()?0.42:0.6));
+  for(let k=0;k<40;k++){
+    el.style.fontSize=fs+'px';
+    if(el.scrollHeight<=H && el.scrollWidth<=el.clientWidth+1) break;
+    fs*=0.93; if(fs<24) break;
+  }
 }
 addEventListener('resize',fitWord);
+try{ new ResizeObserver(()=>fitWord()).observe(document.querySelector('.sheet')); }catch(e){}
 function renderDots(){
   $('dots').innerHTML=words.map((_,i)=>`<span class="dot ${i===wIdx?'cur':''} ${results[i]||''}"></span>`).join('');
   const n=results.filter(r=>r==='solo'||r==='help').length;
@@ -780,7 +813,7 @@ function confetti(){
 
 /* =================== LISTEN =================== */
 function stopAll(){ gen++; sayGen++; if(pendingFinish) pendingFinish({type:'cancel'}); try{curRec&&curRec.abort()}catch(e){} if('speechSynthesis' in window) speechSynthesis.cancel(); pressResolve=null; }
-function waitPress(){ setMic('idle'); if(mode==='whole') $('micLabel').textContent = W&&W.sentence?'Stiskni a přečti celou větu':'Stiskni a řekni celé slovo'; return new Promise(r=>pressResolve=r); }
+function waitPress(){ setMic('idle'); if(mode==='whole') $('micLabel').textContent = 'Stiskni a přečti '+NOUN().whole; return new Promise(r=>pressResolve=r); }
 
 // =================== MIKROFON + HLAS DÍTĚTE ===================
 // Záznam z mikrofonu (Web Audio), detekce řeči podle hlasitosti a vlastní malé rozpoznávání hlásek
@@ -1110,7 +1143,7 @@ function analyzeWhole(alts, lenient){
   let best=null; for(const h of hs){ const r=alignItem(T,h,wordEnd); if(!best||r.cost<best.cost) best=r; }
   if(best.cost===0) return {kind:'ok'};
   if(lenient && best.cost<=Math.max(1,Math.floor(T.length*0.15))) return {kind:'ok'};
-  if(best.wrong.size > Math.max(2,T.length*0.7)) return {kind:'unclear'};
+  if(best.wrong.size > Math.max(2,T.length*0.7)) return {kind:'bad', wrong:new Set(), far:true};   // řeklo úplně jiné slovo
   const lenOnly=[...best.wrong].every(i=>best.lenIdx.has(i));
   return {kind:lenOnly?'len':'bad', wrong:best.wrong, lenIdx:best.lenIdx};
 }
@@ -1129,14 +1162,31 @@ async function modelItem(onlyWrong){
   } else await new Promise(r=>setTimeout(r,2500));
   modelIdx=-1; renderWord(); mascot.classList.remove('talk');
 }
+// Lekce s obrázky: 1. a 2. chyba – zkus znovu, 3. chyba – ukáže se obrázek, 4. chyba – Ollie přečte a jde se dál
+async function onWholePictures(step, v){
+  const N=NOUN();
+  helped=true; softNo(); wordFails++;
+  wrongSet=v.wrong&&v.wrong.size?v.wrong:new Set();
+  if(wst && v.wrong) for(const i of v.wrong){ if(v.lenIdx&&v.lenIdx.has(i)) bump(wst.ve,W.G[i]); else bump(wst.le,W.G[i]); }
+  renderWord(); wrongSet.forEach(i=>flashTile(i,'err'));
+  const hasPic=showPics();
+  if(wordFails===1){ await say(wrongSet.size?`To nebylo úplně ono. Barevná písmenka si přečti ještě jednou a zkus to znovu.`:`To nebylo ono. Přečti si ${N.acc} ještě jednou po písmenkách a zkus to znovu.`, null, 'fix'); return; }
+  if(wordFails===2){ await say(`Skoro! Zkus to ještě jednou.`, null, 'fix'); return; }
+  if(wordFails===3 && hasPic){ picShown=true; wrongSet=new Set(); renderWord(); step.lenient=true;
+    await say(`Podívej se na obrázek a zkus to podle něj.`, null, 'fix'); return; }
+  // Ollie přečte
+  picShown=true; wrongSet=new Set(); gaveUp=true; renderWord(); queue.shift();
+  await say(`${session.lesson.rows?'Tady stojí':'Tohle slovo je'}: ${W.text}${W.punct}`, `${session.lesson.rows?'tady stojí':'tohle slovo je'}: ${W.text.toLowerCase()}`, 'fix');
+}
 async function onWhole(step, v){
-  const what = W.sentence?'větu':'slovo';
-  if(v.kind==='spelled'){ await say(W.sentence?'Výborně, a teď celou větu.':'Výborně, a teď celé slovo.'); return; }
+  const what = NOUN().acc;
+  if(v.kind==='spelled'){ await say(`Výborně, a teď ${NOUN().whole}.`); return; }
   if(v.kind==='unclear'){
     step.unc=(step.unc||0)+1;
     await say(step.unc>=2?`Neslyšel jsem tě. Stiskni tlačítko a řekni ${what} pěkně nahlas.`:`Neslyšel jsem tě dobře. Řekni ${what} ještě jednou, nahlas.`); return;
   }
-  if(v.kind==='ok'){ wrongSet=new Set(); queue.shift(); return; }
+  if(v.kind==='ok'){ wrongSet=new Set(); if(showPics()){ picShown=true; renderWord(); } queue.shift(); return; }
+  if(session.lesson.pictures) return onWholePictures(step, v);
   // chyba
   helped=true; softNo(); wordFails++;
   wrongSet=v.wrong&&v.wrong.size?v.wrong:wrongSet;
@@ -1144,7 +1194,7 @@ async function onWhole(step, v){
   renderWord(); wrongSet.forEach(i=>flashTile(i,'err'));
   const lenHint = v.kind==='len' && wrongSet.size===1 ? (()=>{ const i=[...wrongSet][0], g=W.G[i]; return isLong(g)?` Pozor na délku.`:` Pozor na délku.`; })() : '';
   if(wordFails===1){
-    await say(`${pick(TRY)} Barevná písmenka si přečti ještě jednou a pak mi řekni ${W.sentence?'celou větu':'celé slovo'}.${lenHint}`, null, 'fix');
+    await say(`${pick(TRY)} Barevná písmenka si přečti ještě jednou a pak mi řekni ${NOUN().whole}.${lenHint}`, null, 'fix');
   } else if(wordFails===2){
     await modelItem(true); step.lenient=true;
   } else {
@@ -1173,16 +1223,21 @@ function syllRoute(){
 function pickVowel(scope){ return scope.find(i=>isLong(W.G[i])) ?? scope.find(i=>isV(W.G[i])) ?? scope[0]; }
 
 function makeItem(text){
-  const ws=text.replace(/[.,!?]/g,'').trim().split(/\s+/).map(makeWord);
+  const toks=text.trim().split(/\s+/).map(t=>{ const m=t.match(/^(.*?)([.,!?]*)$/); return {w:makeWord(m[1]), p:m[2]}; });
+  const ws=toks.map(t=>t.w);
   const G=[], groups=[]; ws.forEach(w=>{ const g=[]; w.G.forEach(x=>{ g.push(G.length); G.push(x); }); groups.push(g); });
-  return {text:ws.map(w=>w.text).join(' '), G, S:ws.length===1?ws[0].S:[G.map((_,i)=>i)], words:groups, punct:(text.match(/[.!?]$/)||[''])[0], sentence:ws.length>1};
+  return {text:ws.map(w=>w.text).join(' '), G, S:ws.length===1?ws[0].S:[G.map((_,i)=>i)], words:groups, puncts:toks.map(t=>t.p),
+    punct:(text.match(/[.!?]$/)||[''])[0], sentence:ws.length>1, pics:ws.map(w=>PIC[w.text]||null)};
 }
+let picShown=false, gaveUp=false;
+const showPics=()=>session && session.lesson.pictures && W && W.pics && W.pics.some(Boolean);
+const NOUN=()=>session&&session.lesson.rows ? {acc:'řádek',whole:'celý řádek',done:'přečtený',it:'ho'} : W&&W.sentence ? {acc:'větu',whole:'celou větu',done:'přečtenou',it:'ji'} : {acc:'slovo',whole:'celé slovo',done:'přečtené',it:'ho'};
 let wrongSet=new Set(), modelIdx=-1;
 async function startWord(){
   wrongSet=new Set(); modelIdx=-1;
   if(session.lesson.mode==='whole'){
-    W=makeItem(words[wIdx]); wst=newWst(); mode='whole'; done=new Set(); longHint=new Set(); helped=false; wordFails=0; fails={};
-    const first = wIdx===0 ? session.intro + (W.sentence?'Přečti si větu po písmenkách, pak mi ji přečti celou.':'Přečti si slovo po písmenkách, pak mi ho přečti celé.') : (W.sentence?'Další věta.':pick(['Další slovo.','A teď tohle.','Další.']));
+    W=makeItem(words[wIdx]); picShown=false; gaveUp=false; wst=newWst(); mode='whole'; done=new Set(); longHint=new Set(); helped=false; wordFails=0; fails={};
+    const N=NOUN(); const first = wIdx===0 ? session.intro + (session.lesson.rows?'Přečti si řádek a pak mi ho přečti nahlas.':W.sentence?'Přečti si větu po písmenkách, pak mi ji přečti celou.':'Přečti si slovo po písmenkách, pak mi ho přečti celé.') : (session.lesson.rows?'Další řádek.':W.sentence?'Další věta.':pick(['Další slovo.','A teď tohle.','Další.']));
     queue=[{t:'X',prompt:first}];
     renderDots(); setHeard(''); $('word').classList.remove('pop'); runQueue(); return;
   }
@@ -1229,7 +1284,7 @@ async function handle(step, r, my){
   if(step.t==='X'){
     if(r.type==='manual'){ const v = r.v==='ok'?{kind:'ok'} : r.v==='len'?{kind:'len',wrong:new Set([pickVowel(W.G.map((_,i)=>i))]),lenIdx:new Set([pickVowel(W.G.map((_,i)=>i))])} : r.v==='hint'?null : {kind:'bad',wrong:new Set()};
       if(!v){ await modelItem(false); step.lenient=true; helped=true; return; } return onWhole(step,v); }
-    if(r.type==='silence'){ step.paused=true; await say(W.sentence?'Až budeš mít větu přečtenou, stiskni tlačítko a přečti mi ji.':'Až budeš mít slovo přečtené, stiskni tlačítko a řekni ho nahlas.'); return; }
+    if(r.type==='silence'){ step.paused=true; { const N=NOUN(); await say(`Až budeš mít ${N.acc} ${N.done}, stiskni tlačítko a přečti mi ${N.it} nahlas.`); } return; }
     if(r.type==='unclear') return onWhole(step,{kind:'unclear'});
     if(r.type==='result'){ const v=analyzeWhole(r.alts, step.lenient); if(v.kind!=='ok' && r.alts.every(looksSpelled)) return onWhole(step,{kind:'spelled'}); return onWhole(step,v); }
   }
@@ -1334,12 +1389,14 @@ async function onVerdict(step, v){
 async function finishWord(my){
   results[wIdx]= helped?'help':'solo'; recordWord(results[wIdx]);
   renderDots(); setMic('busy'); setHeard('');
+  if(gaveUp){ await new Promise(r=>setTimeout(r,1400)); if(my!==gen) return; nextWord(); return; }
   const el=$('word'); el.className= mode==='whole' ? ('word item'+(W.sentence?' sent':' joined')) : 'word joined'; el.querySelectorAll('.tile').forEach(t=>{t.className='tile done'});
   el.classList.add('pop'); mascot.classList.add('happy'); setTimeout(()=>mascot.classList.remove('happy'),1100);
+  if(mode==='whole' && showPics()){ picShown=true; renderWord(); $('word').querySelectorAll('.tile:not(.punct)').forEach(t=>t.classList.add('done')); }
   fanfare(); if(!helped) confetti();
   await say(`${pick(PRAISE)} ${W.text}.`, `${pick(PRAISE)} ${W.text.toLowerCase()}.`, 'good');
   if(my!==gen) return;
-  await new Promise(r=>setTimeout(r,500));
+  await new Promise(r=>setTimeout(r, mode==='whole'&&showPics()?1300:500));
   if(my!==gen) return;
   nextWord();
 }
@@ -1359,20 +1416,21 @@ function renderHome(){
   const card=l=>{
     const u=unitOf(l);
     return `<button class="lesson ${l.komplet?'komplet':''}" data-id="${l.id}"><span class="tag">${l.tag}</span><h2>${l.name}</h2>
-      <span class="sample">${l.items.slice(0,l.sentences?2:6).join(l.sentences?' ':' · ')} …</span>
+      <span class="sample">${l.rows?l.items[0]:l.items.slice(0,l.sentences?2:6).join(l.sentences?' ':' · ')} …</span>
       <span class="meta">${plural(l.items.length,...u)}</span>${statLine([l.id])}</button>`; };
   const gcard=(mode,g,subs)=>{
     if(subs.length===1) return card(subs[0]);
     const k=kompletOf(mode,g);
     return `<button class="lesson" data-group="${mode}:${g}"><span class="tag">Lekce ${g}${mode==='letters'?' · po písmenkách':''}</span><h2>${GROUP_NAMES[g]||'Lekce '+g}</h2>
-      <span class="sample">${subs.map(l=>l.tag.split(' ·')[0].replace('Lekce ','')).join(' · ')} · komplet</span>
-      <span class="meta">${plural(subs.length,'část','části','částí')} · ${plural(k.items.length,...unitOf(k))}</span>${statLine([...subs.map(l=>l.id),k.id])}</button>`; };
+      <span class="sample">${subs.map(l=>l.tag.split(' ·')[0].replace('Lekce ','')).join(' · ')}${subs.some(l=>l.ordered)?'':' · komplet'}</span>
+      <span class="meta">${plural(subs.length,'část','části','částí')}${subs.some(l=>l.ordered)?'':' · '+plural(k.items.length,...unitOf(k))}</span>${statLine([...subs.map(l=>l.id),k.id])}</button>`; };
   const sec=(mode)=>[...groupsOf(mode)].map(([g,subs])=>gcard(mode,g,subs)).join('');
   if(homeGroup){
     const {mode,g}=homeGroup; const subs=groupsOf(mode).get(g); const k=kompletOf(mode,g);
     $('homeMain').hidden=true; $('homeGroup').hidden=false;
+    $('homeGroup').querySelector('.lesson-sub').textContent = subs.some(l=>l.ordered)?'Vyberte část.':'Vyberte část, nebo „komplet“ – slova ze všech částí dohromady.';
     $('groupTitle').textContent=`Lekce ${g}${mode==='letters'?' · po písmenkách':''} · ${GROUP_NAMES[g]||''}`;
-    $('groupLessons').innerHTML=subs.map(card).join('')+card(k);
+    $('groupLessons').innerHTML=subs.map(card).join('')+(subs.some(l=>l.ordered)?'':card(k));
   } else {
     $('homeMain').hidden=false; $('homeGroup').hidden=true;
     $('lessons').innerHTML=sec('whole');
@@ -1395,14 +1453,14 @@ function renderHome(){
 let session=null;
 function startLesson(l, list, total){
   stopAll(); try{ audioCtx(); }catch(e){}
-  session={lesson:l,pool:[...list],total: total || +settings.sessionLen, round:0, seen:new Set(), log:[], start:Date.now(), saved:false};
+  session={lesson:l,pool:[...list],total: total || (l.ordered?list.length:+settings.sessionLen), round:0, seen:new Set(), log:[], start:Date.now(), saved:false};
   session.rounds=Math.ceil(session.total/10);
   startRound();
 }
 function startRound(){
   session.round++;
   const n=Math.min(10, session.total-10*(session.round-1));
-  words=pickWords(session.pool,n); wIdx=0; results=[];
+  words= session.lesson.ordered ? session.pool.slice((session.round-1)*10,(session.round-1)*10+n) : pickWords(session.pool,n); wIdx=0; results=[];
   $('lessonName').textContent = session.rounds>1 ? `Kolo ${session.round} z ${session.rounds}` : session.lesson.tag;
   let intro = session.rounds>1 ? `Kolo ${session.round} z ${session.rounds}. ` : '';
   if(session.round===1){
